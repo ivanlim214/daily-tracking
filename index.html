@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TC5 · 404B EOD</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:#0A1628;--navy2:#112240;--navy3:#1A3355;
+    --blue:#1D6FA4;--cyan:#00C2D1;--accent:#F4A026;
+    --green:#22C55E;--red:#EF4444;--purple:#A855F7;
+    --gdrive:#4285F4;
+    --text:#E8EFF7;--muted:#7A93B4;
+    --border:rgba(255,255,255,0.08);--glass:rgba(255,255,255,0.04);
+    --r:12px;--r-sm:8px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{font-family:'Barlow',sans-serif;background:var(--navy);color:var(--text);min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:linear-gradient(rgba(0,194,209,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,194,209,0.03) 1px,transparent 1px);
+    background-size:40px 40px;}
+
+  /* HEADER */
+  header{position:sticky;top:0;z-index:100;background:rgba(10,22,40,0.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 16px;}
+  .header-inner{display:flex;align-items:center;justify-content:space-between;height:56px;max-width:540px;margin:0 auto;}
+  .logo{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;letter-spacing:1px;color:var(--cyan);}
+  .logo span{color:var(--accent);}
+  .header-btns{display:flex;gap:8px;}
+  .btn-icon{width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:var(--glass);color:var(--muted);cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+  .btn-icon:hover{border-color:var(--cyan);color:var(--cyan);}
+  .btn-icon.gdrive-connected{border-color:var(--gdrive);color:var(--gdrive);}
+
+  /* NAV */
+  nav{position:sticky;top:56px;z-index:99;background:rgba(10,22,40,0.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+  .nav-inner{display:flex;max-width:540px;margin:0 auto;overflow-x:auto;scrollbar-width:none;}
+  .nav-inner::-webkit-scrollbar{display:none;}
+  .nav-tab{flex:none;padding:0 16px;height:44px;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;}
+  .nav-tab.active{color:var(--cyan);border-bottom-color:var(--cyan);}
+
+  main{max-width:540px;margin:0 auto;padding:16px 16px 100px;position:relative;z-index:1;}
+  .page{display:none;}
+  .page.active{display:block;animation:fadeUp .25s ease;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+  /* GOOGLE DRIVE BANNER */
+  .drive-banner{display:flex;align-items:center;gap:12px;background:var(--navy2);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:14px;}
+  .drive-banner.connected{border-color:rgba(66,133,244,0.4);background:rgba(66,133,244,0.06);}
+  .drive-avatar{width:36px;height:36px;border-radius:50%;border:2px solid var(--border);object-fit:cover;flex-shrink:0;}
+  .drive-avatar-placeholder{width:36px;height:36px;border-radius:50%;background:rgba(66,133,244,0.2);border:1px solid rgba(66,133,244,0.3);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+  .drive-info{flex:1;min-width:0;}
+  .drive-info-name{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .drive-info-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+  .btn-drive-connect{flex-shrink:0;height:34px;padding:0 14px;border-radius:8px;background:var(--gdrive);border:none;color:#fff;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:.5px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:opacity .15s;}
+  .btn-drive-connect:hover{opacity:.88;}
+  .btn-drive-connect.disconnect{background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:var(--red);}
+  .drive-folder-row{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;}
+  .drive-folder-row input{flex:1;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'Barlow',sans-serif;font-size:13px;padding:5px 8px;outline:none;}
+  .drive-folder-row input:focus{border-color:var(--gdrive);}
+
+  /* SETUP WIZARD */
+  .setup-card{background:var(--navy2);border:1px solid rgba(66,133,244,0.3);border-radius:var(--r);padding:18px;margin-bottom:14px;}
+  .setup-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:16px;color:var(--gdrive);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+  .setup-step{display:flex;gap:10px;margin-bottom:12px;align-items:flex-start;}
+  .setup-step-num{width:22px;height:22px;border-radius:50%;background:var(--gdrive);color:#fff;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+  .setup-step-text{font-size:13px;color:var(--text);line-height:1.5;}
+  .setup-step-text a{color:var(--cyan);text-decoration:none;}
+  .setup-step-text code{background:rgba(255,255,255,0.08);padding:2px 6px;border-radius:4px;font-size:12px;color:var(--accent);}
+  .setup-input{width:100%;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Barlow',sans-serif;font-size:14px;padding:10px 12px;outline:none;margin-top:6px;}
+  .setup-input:focus{border-color:var(--gdrive);}
+  .btn-setup-save{width:100%;height:44px;border-radius:10px;background:var(--gdrive);border:none;color:#fff;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;letter-spacing:.5px;cursor:pointer;margin-top:12px;transition:opacity .15s;}
+  .btn-setup-save:hover{opacity:.88;}
+
+  /* DATE BANNER */
+  .date-banner{background:linear-gradient(135deg,var(--navy2),var(--navy3));border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;margin-bottom:16px;display:flex;gap:12px;}
+  .date-field{flex:1;}
+  .date-field label{display:block;font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--cyan);margin-bottom:4px;}
+  .date-field input{width:100%;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'Barlow',sans-serif;font-size:15px;font-weight:600;padding:8px 10px;outline:none;-webkit-appearance:none;}
+  .date-field input:focus{border-color:var(--cyan);}
+
+  /* SECTION */
+  .section-card{background:var(--navy2);border:1px solid var(--border);border-radius:var(--r);margin-bottom:12px;overflow:hidden;}
+  .section-head{display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(255,255,255,0.03);border-bottom:1px solid var(--border);}
+  .section-num{width:26px;height:26px;border-radius:6px;background:var(--blue);color:#fff;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .section-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;letter-spacing:.5px;text-transform:uppercase;}
+  .section-body{padding:14px 16px;display:flex;flex-direction:column;gap:12px;}
+
+  /* FIELDS */
+  .field-row{display:flex;flex-direction:column;gap:5px;}
+  .field-row label{font-size:12px;font-weight:600;letter-spacing:.5px;color:var(--muted);text-transform:uppercase;}
+  .field-row input,.field-row textarea,.field-row select{width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:var(--r-sm);color:var(--text);font-family:'Barlow',sans-serif;font-size:15px;padding:10px 12px;outline:none;transition:border-color .15s;-webkit-appearance:none;}
+  .field-row input:focus,.field-row textarea:focus,.field-row select:focus{border-color:var(--cyan);background:rgba(0,194,209,0.06);}
+  .field-row textarea{resize:none;min-height:72px;}
+  .field-row select option{background:var(--navy2);}
+  .field-row input[type="time"]{cursor:pointer;}
+  .field-row input[type="number"]{-moz-appearance:textfield;}
+  .field-row input[type="number"]::-webkit-outer-spin-button,.field-row input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;}
+  .field-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+  /* TOGGLE */
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.04);border-radius:8px;padding:10px 14px;}
+  .toggle-label{font-size:14px;font-weight:500;}
+  .toggle{position:relative;width:48px;height:26px;cursor:pointer;flex-shrink:0;}
+  .toggle input{display:none;}
+  .toggle-track{position:absolute;inset:0;border-radius:13px;background:rgba(255,255,255,0.12);transition:background .2s;}
+  .toggle input:checked~.toggle-track{background:var(--cyan);}
+  .toggle-thumb{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.4);}
+  .toggle input:checked~.toggle-thumb{transform:translateX(22px);}
+
+  /* TAGS */
+  .tag-input-wrap{display:flex;gap:8px;}
+  .tag-input-wrap input{flex:1;}
+  .btn-add{height:42px;width:42px;border-radius:var(--r-sm);background:rgba(0,194,209,0.15);border:1px solid rgba(0,194,209,0.3);color:var(--cyan);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;}
+  .btn-add:hover{background:rgba(0,194,209,0.25);}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+  .tag{display:flex;align-items:center;gap:5px;background:rgba(244,160,38,0.15);border:1px solid rgba(244,160,38,0.3);border-radius:20px;padding:4px 10px;font-size:13px;font-weight:600;color:var(--accent);}
+  .tag button{background:none;border:none;color:var(--accent);cursor:pointer;font-size:14px;padding:0;line-height:1;}
+
+  /* STEPPER */
+  .stepper-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .stepper-box{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 12px;}
+  .stepper-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+  .stepper-ctrl{display:flex;align-items:center;}
+  .stepper-btn{width:34px;height:34px;border-radius:6px;background:rgba(255,255,255,0.08);border:1px solid var(--border);color:var(--text);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+  .stepper-btn:hover{background:rgba(0,194,209,0.2);border-color:var(--cyan);color:var(--cyan);}
+  .stepper-val{flex:1;text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;color:var(--cyan);}
+
+  /* CHIPS */
+  .chip-grid{display:flex;flex-wrap:wrap;gap:6px;}
+  .chip{padding:6px 12px;border-radius:20px;border:1px solid var(--border);background:rgba(255,255,255,0.04);font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .15s;user-select:none;}
+  .chip.selected{background:rgba(0,194,209,0.15);border-color:var(--cyan);color:var(--cyan);}
+
+  /* SUBMIT BAR */
+  .submit-bar{position:fixed;bottom:0;left:0;right:0;z-index:200;padding:10px 16px;background:rgba(10,22,40,0.96);backdrop-filter:blur(16px);border-top:1px solid var(--border);}
+  .submit-bar-inner{max-width:540px;margin:0 auto;display:flex;gap:10px;}
+  .btn-submit{flex:1;height:50px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--cyan));border:none;color:#fff;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:16px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .15s;box-shadow:0 4px 20px rgba(0,194,209,.3);}
+  .btn-submit:hover{opacity:.9;}
+  .btn-submit:active{transform:scale(.98);}
+  .btn-drive-save{width:50px;height:50px;border-radius:12px;background:rgba(66,133,244,0.15);border:1.5px solid rgba(66,133,244,0.4);color:var(--gdrive);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;}
+  .btn-drive-save:hover{background:rgba(66,133,244,0.25);}
+  .btn-drive-save:disabled{opacity:.3;cursor:not-allowed;}
+  .btn-drive-save.uploading{animation:pulse 1s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+  /* PHOTOS */
+  .photo-topbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+  .photo-topbar input[type="date"]{flex:1;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Barlow',sans-serif;font-size:14px;padding:9px 12px;outline:none;-webkit-appearance:none;}
+  .photo-topbar input[type="date"]:focus{border-color:var(--cyan);}
+  .photo-count-badge{background:rgba(0,194,209,0.15);border:1px solid rgba(0,194,209,0.3);border-radius:20px;padding:6px 12px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;color:var(--cyan);white-space:nowrap;flex-shrink:0;}
+  .cat-filter{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:14px;padding-bottom:2px;}
+  .cat-filter::-webkit-scrollbar{display:none;}
+  .cat-pill{flex:none;padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:rgba(255,255,255,0.04);font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .15s;white-space:nowrap;}
+  .cat-pill.active{color:#fff;border-color:transparent;}
+  .cat-pill[data-cat="all"].active{background:var(--blue);}
+  .cat-pill[data-cat="headcount"].active{background:#0891B2;}
+  .cat-pill[data-cat="hoisting"].active{background:#1D6FA4;}
+  .cat-pill[data-cat="delivery"].active{background:#B45309;}
+  .cat-pill[data-cat="bedding"].active{background:#15803D;}
+  .cat-pill[data-cat="rebar"].active{background:#7C3AED;}
+  .cat-pill[data-cat="formwork"].active{background:#9A3412;}
+  .cat-pill[data-cat="casting"].active{background:#DC2626;}
+  .cat-pill[data-cat="issue"].active{background:#B91C1C;}
+  .cat-pill[data-cat="other"].active{background:#374151;}
+
+  .capture-card{background:var(--navy2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:14px;}
+  .capture-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+  .capture-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+  .capture-btn{height:64px;border-radius:10px;border:1.5px dashed rgba(0,194,209,0.4);background:rgba(0,194,209,0.06);color:var(--cyan);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;letter-spacing:.5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:all .2s;text-transform:uppercase;}
+  .capture-btn:hover{background:rgba(0,194,209,0.14);border-color:var(--cyan);}
+  .capture-btn:active{transform:scale(.97);}
+  .capture-btn .cap-icon{font-size:24px;}
+  #photo-camera,#photo-gallery{display:none;}
+  .capture-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px;}
+  .capture-meta select,.capture-meta input{background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Barlow',sans-serif;font-size:14px;padding:9px 12px;outline:none;-webkit-appearance:none;width:100%;}
+  .capture-meta select:focus,.capture-meta input:focus{border-color:var(--cyan);}
+  .capture-meta select option{background:var(--navy2);}
+  .caption-input{background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Barlow',sans-serif;font-size:14px;padding:9px 12px;outline:none;width:100%;}
+  .caption-input:focus{border-color:var(--cyan);}
+  .preview-strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:12px;min-height:0;}
+  .preview-strip::-webkit-scrollbar{display:none;}
+  .preview-item{position:relative;flex:none;width:80px;height:80px;border-radius:8px;overflow:hidden;border:2px solid var(--cyan);animation:popIn .2s ease;}
+  @keyframes popIn{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+  .preview-item img{width:100%;height:100%;object-fit:cover;display:block;}
+  .preview-item .preview-del{position:absolute;top:2px;right:2px;width:20px;height:20px;background:rgba(0,0,0,.7);border-radius:50%;border:none;color:#fff;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .save-photos-row{display:flex;gap:8px;margin-top:12px;}
+  .btn-save-photos{flex:1;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--blue),var(--cyan));border:none;color:#fff;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;transition:opacity .15s;display:flex;align-items:center;justify-content:center;gap:6px;}
+  .btn-save-photos:hover{opacity:.9;}
+  .btn-save-photos:disabled{opacity:.35;cursor:not-allowed;}
+  .btn-drive-photo{width:46px;height:46px;border-radius:10px;background:rgba(66,133,244,0.15);border:1.5px solid rgba(66,133,244,0.4);color:var(--gdrive);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;}
+  .btn-drive-photo:hover{background:rgba(66,133,244,0.25);}
+  .btn-drive-photo:disabled{opacity:.3;cursor:not-allowed;}
+
+  .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;}
+  .photo-group-header{grid-column:1/-1;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);padding:12px 4px 6px;border-bottom:1px solid var(--border);margin-bottom:2px;display:flex;justify-content:space-between;align-items:center;}
+  .photo-thumb{position:relative;aspect-ratio:1;overflow:hidden;cursor:pointer;background:var(--navy2);border-radius:4px;}
+  .photo-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s;}
+  .photo-thumb:hover img{transform:scale(1.05);}
+  .thumb-cat{position:absolute;bottom:4px;left:4px;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);border-radius:4px;padding:2px 6px;font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.4px;pointer-events:none;}
+  .thumb-time{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.6);border-radius:4px;padding:2px 5px;font-size:10px;color:rgba(255,255,255,.85);pointer-events:none;}
+  .thumb-synced{position:absolute;bottom:4px;right:4px;width:16px;height:16px;background:var(--gdrive);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;pointer-events:none;}
+  .photo-empty{text-align:center;padding:40px 20px;color:var(--muted);}
+  .photo-empty-icon{font-size:52px;opacity:.3;margin-bottom:12px;}
+  .photo-empty-text{font-size:14px;line-height:1.6;}
+
+  /* LIGHTBOX */
+  .lightbox{display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.96);flex-direction:column;}
+  .lightbox.open{display:flex;}
+  .lightbox-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0;}
+  .lightbox-meta{flex:1;}
+  .lightbox-cat{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.6px;}
+  .lightbox-info{font-size:12px;color:var(--muted);margin-top:3px;}
+  .lightbox-close{width:36px;height:36px;border-radius:8px;background:rgba(255,255,255,.1);border:none;color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .lightbox-img-wrap{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:16px 50px;position:relative;}
+  .lightbox-img-wrap img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;}
+  .lightbox-caption{padding:8px 16px 4px;font-size:14px;color:var(--muted);text-align:center;font-style:italic;flex-shrink:0;}
+  .lb-counter{text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:13px;color:rgba(255,255,255,.3);padding-bottom:4px;flex-shrink:0;}
+  .lightbox-footer{display:flex;gap:8px;padding:10px 16px 16px;flex-shrink:0;}
+  .lb-btn{flex:1;height:44px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.06);color:var(--text);font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:13px;letter-spacing:.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .15s;}
+  .lb-btn:hover{background:rgba(255,255,255,.12);}
+  .lb-btn.danger{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.3);color:var(--red);}
+  .lb-btn.primary{background:rgba(0,194,209,.15);border-color:rgba(0,194,209,.3);color:var(--cyan);}
+  .lb-btn.drive{background:rgba(66,133,244,.15);border-color:rgba(66,133,244,.3);color:var(--gdrive);}
+  .lb-nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.12);border:none;color:#fff;width:38px;height:64px;border-radius:6px;cursor:pointer;font-size:24px;display:flex;align-items:center;justify-content:center;z-index:10;}
+  .lb-prev{left:6px;}.lb-next{right:6px;}
+
+  /* RECORDS */
+  .records-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+  .records-count{font-family:'Barlow Condensed',sans-serif;font-size:14px;color:var(--muted);letter-spacing:.5px;}
+  .record-card{background:var(--navy2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:10px;cursor:pointer;transition:border-color .15s;}
+  .record-card:hover{border-color:rgba(0,194,209,.4);}
+  .record-card-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+  .record-date{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;}
+  .record-badges{display:flex;gap:6px;align-items:center;}
+  .record-floor{background:rgba(0,194,209,.15);border:1px solid rgba(0,194,209,.3);border-radius:6px;padding:3px 10px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;color:var(--cyan);}
+  .record-synced-badge{background:rgba(66,133,244,.15);border:1px solid rgba(66,133,244,.3);border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700;color:var(--gdrive);display:flex;align-items:center;gap:4px;}
+  .record-stats{display:flex;gap:8px;flex-wrap:wrap;}
+  .stat-pill{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.05);border-radius:6px;padding:5px 10px;font-size:13px;color:var(--muted);}
+  .stat-pill .val{font-weight:600;color:var(--text);}
+  .stat-pill.warn .val{color:var(--accent);}
+  .stat-pill.alert .val{color:var(--red);}
+  .stat-pill.ok .val{color:var(--green);}
+  .empty-state{text-align:center;padding:60px 20px;color:var(--muted);}
+  .empty-icon{font-size:48px;margin-bottom:12px;opacity:.4;}
+  .empty-text{font-size:15px;}
+
+  /* DASHBOARD */
+  .dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+  .dash-card{background:var(--navy2);border:1px solid var(--border);border-radius:var(--r);padding:14px;}
+  .dash-card-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;}
+  .dash-card-val{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:700;color:var(--cyan);line-height:1;}
+  .dash-card-sub{font-size:12px;color:var(--muted);margin-top:4px;}
+  .dash-card.accent .dash-card-val{color:var(--accent);}
+  .dash-card.green .dash-card-val{color:var(--green);}
+  .dash-card.red .dash-card-val{color:var(--red);}
+  .chart-bar-wrap{margin-top:6px;height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;}
+  .chart-bar{height:100%;border-radius:3px;background:var(--cyan);transition:width .5s ease;}
+
+  /* MODAL */
+  .modal-overlay{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);align-items:flex-end;}
+  .modal-overlay.open{display:flex;}
+  .modal{width:100%;max-width:540px;margin:0 auto;background:var(--navy2);border-radius:20px 20px 0 0;border-top:1px solid var(--border);max-height:90vh;overflow-y:auto;padding:20px 20px 40px;animation:slideUp .25s ease;}
+  @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  .modal-handle{width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,.2);margin:0 auto 16px;}
+  .modal-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:20px;margin-bottom:14px;color:var(--cyan);}
+  .modal-row{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border);}
+  .modal-row:last-child{border-bottom:none;}
+  .modal-key{font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px;flex:0 0 45%;}
+  .modal-val{font-size:14px;text-align:right;flex:1;word-break:break-all;}
+  .modal-actions{display:flex;flex-direction:column;gap:8px;margin-top:16px;}
+  .modal-btn{width:100%;height:46px;border-radius:10px;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:15px;letter-spacing:.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .15s;}
+  .modal-btn.drive{background:rgba(66,133,244,.15);border:1px solid rgba(66,133,244,.3);color:var(--gdrive);}
+  .modal-btn.drive:hover{background:rgba(66,133,244,.25);}
+  .modal-btn.close{background:rgba(255,255,255,.08);border:1px solid var(--border);color:var(--text);}
+  .modal-btn.danger{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:var(--red);}
+
+  /* PROGRESS OVERLAY */
+  .progress-overlay{display:none;position:fixed;inset:0;z-index:800;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);align-items:center;justify-content:center;flex-direction:column;gap:16px;}
+  .progress-overlay.open{display:flex;}
+  .progress-spinner{width:48px;height:48px;border-radius:50%;border:3px solid rgba(66,133,244,.2);border-top-color:var(--gdrive);animation:spin 1s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .progress-text{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:18px;color:#fff;letter-spacing:.5px;}
+  .progress-sub{font-size:13px;color:rgba(255,255,255,.5);}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--green);color:#fff;border-radius:10px;padding:12px 22px;font-weight:600;font-size:14px;opacity:0;transition:all .3s;z-index:999;white-space:nowrap;pointer-events:none;max-width:90vw;text-align:center;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .toast.error{background:var(--red);}
+  .toast.info{background:var(--gdrive);}
+
+  ::-webkit-scrollbar{width:4px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">TC5 · <span>404B</span></div>
+    <div class="header-btns">
+      <button class="btn-icon" id="drive-status-btn" onclick="showPage('settings',document.querySelector('[data-page=settings]'))" title="Google Drive">☁</button>
+      <button class="btn-icon" onclick="exportCSV()" title="Export CSV">⬇</button>
+      <button class="btn-icon" onclick="clearForm()" title="Reset form">↺</button>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-inner">
+    <button class="nav-tab active" data-page="form"      onclick="showPage('form',this)">📋 Report</button>
+    <button class="nav-tab"        data-page="photos"    onclick="showPage('photos',this)">📷 Photos</button>
+    <button class="nav-tab"        data-page="records"   onclick="showPage('records',this)">📁 Records</button>
+    <button class="nav-tab"        data-page="dashboard" onclick="showPage('dashboard',this)">📊 Dashboard</button>
+    <button class="nav-tab"        data-page="settings"  onclick="showPage('settings',this)">⚙ Drive</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ══ REPORT FORM ══ -->
+<div class="page active" id="page-form">
+  <div class="date-banner">
+    <div class="date-field"><label>Date</label><input type="date" id="f-date"></div>
+    <div class="date-field" style="max-width:140px"><label>Floor / Zone</label><input type="text" id="f-floor" placeholder="e.g. L11A"></div>
+  </div>
+  <div class="section-card">
+    <div class="section-head"><div class="section-num">1</div><div class="section-title">Manpower</div></div>
+    <div class="section-body">
+      <div class="stepper-grid">
+        <div class="stepper-box"><div class="stepper-label">Installer</div><div class="stepper-ctrl"><button class="stepper-btn" onclick="step('mp-a',-1)">−</button><div class="stepper-val" id="mp-a">0</div><button class="stepper-btn" onclick="step('mp-a',1)">+</button></div></div>
+        <div class="stepper-box"><div class="stepper-label">TC Operator</div><div class="stepper-ctrl"><button class="stepper-btn" onclick="step('mp-b',-1)">−</button><div class="stepper-val" id="mp-b">0</div><button class="stepper-btn" onclick="step('mp-b',1)">+</button></div></div>
+        <div class="stepper-box"><div class="stepper-label">Lifting Sup</div><div class="stepper-ctrl"><button class="stepper-btn" onclick="step('mp-c',-1)">−</button><div class="stepper-val" id="mp-c">0</div><button class="stepper-btn" onclick="step('mp-c',1)">+</button></div></div>
+        <div class="stepper-box"><div class="stepper-label">Signal/Rigger</div><div class="stepper-ctrl"><button class="stepper-btn" onclick="step('mp-d',-1)">−</button><div class="stepper-val" id="mp-d">0</div><button class="stepper-btn" onclick="step('mp-d',1)">+</button></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="section-card">
+    <div class="section-head"><div class="section-num">2</div><div class="section-title">Hoisting</div></div>
+    <div class="section-body">
+      <div class="field-pair">
+        <div class="field-row"><label>First Lift Time</label><input type="time" id="h-firstlift"></div>
+        <div class="field-row"><label>No. of Elements</label><input type="number" id="h-count" placeholder="0" min="0"></div>
+      </div>
+      <div class="field-row"><label>Element Types</label>
+        <div class="chip-grid" id="element-chips">
+          <div class="chip" onclick="toggleChip(this)">PBU</div><div class="chip" onclick="toggleChip(this)">LPT</div>
+          <div class="chip" onclick="toggleChip(this)">PCS</div><div class="chip" onclick="toggleChip(this)">KPH</div>
+          <div class="chip" onclick="toggleChip(this)">KGW</div><div class="chip" onclick="toggleChip(this)">K1F</div>
+          <div class="chip" onclick="toggleChip(this)">K2F</div><div class="chip" onclick="toggleChip(this)">K3F</div>
+          <div class="chip" onclick="toggleChip(this)">HNPK</div><div class="chip" onclick="toggleChip(this)">PW</div>
+          <div class="chip" onclick="toggleChip(this)">PHS</div><div class="chip" onclick="toggleChip(this)">1KPV</div>
+          <div class="chip" onclick="toggleChip(this)">PT</div><div class="chip" onclick="toggleChip(this)">HHS</div>
+          <div class="chip" onclick="toggleChip(this)">PD</div><div class="chip" onclick="toggleChip(this)">1SF</div>
+        </div>
+      </div>
+      <div class="field-pair">
+        <div class="field-row"><label>TC5 Work Finish</label><input type="time" id="h-finish"></div>
+        <div class="field-row"><label>Submitted By</label><input type="text" id="h-submitter" placeholder="Name"></div>
+      </div>
+    </div>
+  </div>
+  <div class="section-card">
+    <div class="section-head"><div class="section-num">3</div><div class="section-title">Post-Concrete Works</div></div>
+    <div class="section-body">
+      <div class="field-row"><label>Bedded / Grouted (pcs)</label><input type="number" id="pc-bedded" placeholder="0" min="0"></div>
+      <div class="field-row"><label>Element IDs (optional)</label><textarea id="pc-ids" placeholder="e.g. 5R-PBU-3a, 4R-PBU-3ax ..."></textarea></div>
+    </div>
+  </div>
+  <div class="section-card">
+    <div class="section-head"><div class="section-num">4</div><div class="section-title">In-Situ RC Works</div></div>
+    <div class="section-body">
+      <div class="field-pair">
+        <div class="field-row"><label>Rebar / Mesh (m²)</label><input type="number" id="rc-rebar" placeholder="0" min="0" step="0.1"></div>
+        <div class="field-row"><label>Formwork Closed (m²)</label><input type="number" id="rc-fw" placeholder="0" min="0" step="0.1"></div>
+      </div>
+      <div class="toggle-row"><span class="toggle-label">RE Inspection Done?</span><label class="toggle"><input type="checkbox" id="rc-re"><div class="toggle-track"></div><div class="toggle-thumb"></div></label></div>
+      <div class="field-row"><label>Inspection Ref</label><input type="text" id="rc-ref" placeholder="Ref no. or 'Pending'"></div>
+    </div>
+  </div>
+  <div class="section-card">
+    <div class="section-head"><div class="section-num">5</div><div class="section-title">Concrete Casting</div></div>
+    <div class="section-body">
+      <div class="toggle-row"><span class="toggle-label">Casting Today?</span><label class="toggle"><input type="checkbox" id="cast-yn" onchange="toggleCastFields()"><div class="toggle-track"></div><div class="toggle-thumb"></div></label></div>
+      <div id="cast-fields" style="display:none;flex-direction:column;gap:12px;">
+        <div class="field-row"><label>Volume (m³)</label><input type="number" id="cast-vol" placeholder="0.0" min="0" step="0.1"></div>
+        <div class="field-pair">
+          <div class="field-row"><label>Start Time</label><input type="time" id="cast-start"></div>
+          <div class="field-row"><label>End Time</label><input type="time" id="cast-end"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="section-card">
+    <div class="section-head"><div class="section-num">6</div><div class="section-title">QR Code &amp; Compliance</div></div>
+    <div class="section-body">
+      <div class="field-row"><label>Failed Element IDs</label>
+        <div class="tag-input-wrap"><input type="text" id="qr-input" placeholder="e.g. K1F-54" onkeydown="if(event.key==='Enter')addQR();"><button class="btn-add" onclick="addQR()">+</button></div>
+        <div class="tags" id="qr-tags"></div>
+      </div>
+      <div class="toggle-row"><span class="toggle-label">Reported to IPS?</span><label class="toggle"><input type="checkbox" id="qr-ips"><div class="toggle-track"></div><div class="toggle-thumb"></div></label></div>
+    </div>
+  </div>
+  <div class="section-card">
+    <div class="section-head"><div class="section-num">7</div><div class="section-title">TC Conflicts</div></div>
+    <div class="section-body">
+      <div class="field-pair">
+        <div class="field-row"><label>No. of Incidents</label><input type="number" id="tc-incidents" placeholder="0" min="0"></div>
+        <div class="field-row"><label>Total Duration (min)</label><input type="number" id="tc-duration" placeholder="0" min="0"></div>
+      </div>
+      <div class="field-row"><label>Cause / TC Involved</label><input type="text" id="tc-cause" placeholder="e.g. TC5 blocked by TC6"></div>
+    </div>
+  </div>
+  <div class="section-card">
+    <div class="section-head"><div class="section-num">8</div><div class="section-title">Issues &amp; Actions</div></div>
+    <div class="section-body">
+      <div class="field-row"><label>Issues Today</label><textarea id="iss-issues" placeholder="Brief description or 'Nil'"></textarea></div>
+      <div class="field-row"><label>Action Taken</label><textarea id="iss-action" placeholder="Brief description or 'Nil'"></textarea></div>
+      <div class="field-row"><label>Pending / Follow-Up</label><textarea id="iss-pending" placeholder="Brief description or 'Nil'"></textarea></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PHOTOS ══ -->
+<div class="page" id="page-photos">
+  <div class="photo-topbar">
+    <input type="date" id="photo-filter-date" onchange="renderPhotos()">
+    <div class="photo-count-badge" id="photo-count-badge">0 Photos</div>
+  </div>
+  <div class="cat-filter">
+    <div class="cat-pill active" data-cat="all"       onclick="setCatFilter('all',this)">All</div>
+    <div class="cat-pill" data-cat="headcount"        onclick="setCatFilter('headcount',this)">👥 Headcount</div>
+    <div class="cat-pill" data-cat="hoisting"         onclick="setCatFilter('hoisting',this)">🏗 Hoisting</div>
+    <div class="cat-pill" data-cat="delivery"         onclick="setCatFilter('delivery',this)">🚛 Delivery</div>
+    <div class="cat-pill" data-cat="bedding"          onclick="setCatFilter('bedding',this)">🪣 Bedding</div>
+    <div class="cat-pill" data-cat="rebar"            onclick="setCatFilter('rebar',this)">🔩 Rebar</div>
+    <div class="cat-pill" data-cat="formwork"         onclick="setCatFilter('formwork',this)">🪵 Formwork</div>
+    <div class="cat-pill" data-cat="casting"          onclick="setCatFilter('casting',this)">🏛 Casting</div>
+    <div class="cat-pill" data-cat="issue"            onclick="setCatFilter('issue',this)">⚠ Issue</div>
+    <div class="cat-pill" data-cat="other"            onclick="setCatFilter('other',this)">📌 Other</div>
+  </div>
+  <div class="capture-card">
+    <div class="capture-title">📷 Add New Photos</div>
+    <div class="capture-btns">
+      <button class="capture-btn" onclick="document.getElementById('photo-camera').click()"><span class="cap-icon">📸</span><span>Camera</span></button>
+      <button class="capture-btn" onclick="document.getElementById('photo-gallery').click()"><span class="cap-icon">🖼</span><span>Gallery</span></button>
+    </div>
+    <input type="file" id="photo-camera"  accept="image/*" capture="environment" multiple onchange="handlePhotoInput(this)">
+    <input type="file" id="photo-gallery" accept="image/*" multiple onchange="handlePhotoInput(this)">
+    <div class="capture-meta">
+      <select id="photo-cat">
+        <option value="headcount">👥 Headcount</option>
+        <option value="hoisting" selected>🏗 Hoisting</option>
+        <option value="delivery">🚛 Delivery</option>
+        <option value="bedding">🪣 Bedding</option>
+        <option value="rebar">🔩 Rebar</option>
+        <option value="formwork">🪵 Formwork</option>
+        <option value="casting">🏛 Casting</option>
+        <option value="issue">⚠ Issue</option>
+        <option value="other">📌 Other</option>
+      </select>
+      <input class="caption-input" type="text" id="photo-element-id" placeholder="Element ID (opt.)">
+    </div>
+    <input class="caption-input" type="text" id="photo-caption" placeholder="Caption / note (optional)" style="margin-top:8px">
+    <div class="preview-strip" id="preview-strip"></div>
+    <div class="save-photos-row">
+      <button class="btn-save-photos" id="btn-save-photos" onclick="savePhotosLocal()" disabled>💾 Save Locally</button>
+      <button class="btn-drive-photo" id="btn-drive-photo-save" onclick="savePhotosAndUploadToDrive()" disabled title="Save &amp; upload to Drive">☁</button>
+    </div>
+  </div>
+  <div id="photo-grid-wrap"></div>
+</div>
+
+<!-- ══ RECORDS ══ -->
+<div class="page" id="page-records">
+  <div class="records-header"><div class="records-count" id="records-count">0 Reports</div></div>
+  <div id="records-list"><div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No reports yet.</div></div></div>
+</div>
+
+<!-- ══ DASHBOARD ══ -->
+<div class="page" id="page-dashboard">
+  <div class="dash-grid">
+    <div class="dash-card"><div class="dash-card-label">Total Reports</div><div class="dash-card-val" id="d-total">0</div><div class="dash-card-sub">all time</div></div>
+    <div class="dash-card green"><div class="dash-card-label">Avg Elements/Day</div><div class="dash-card-val" id="d-avg-elements">—</div><div class="dash-card-sub">hoisted per day</div></div>
+    <div class="dash-card accent"><div class="dash-card-label">QR Failures</div><div class="dash-card-val" id="d-qr-total">0</div><div class="dash-card-sub">total elements</div></div>
+    <div class="dash-card red"><div class="dash-card-label">TC Lost Time</div><div class="dash-card-val" id="d-tc-mins">0</div><div class="dash-card-sub">total minutes</div></div>
+  </div>
+  <div class="section-card" style="padding:16px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;text-transform:uppercase">First Lift On-Time</span><span style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;color:var(--green)" id="d-ontime-pct">—</span></div>
+    <div class="chart-bar-wrap"><div class="chart-bar" id="d-ontime-bar" style="width:0%"></div></div>
+    <div style="font-size:12px;color:var(--muted);margin-top:8px" id="d-ontime-label">—</div>
+  </div>
+  <div class="section-card" style="padding:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;text-transform:uppercase">Casting Days</span><span style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;color:var(--cyan)" id="d-casting-days">0</span></div>
+    <div style="font-size:12px;color:var(--muted);margin-top:4px" id="d-casting-vol">Total volume: — m³</div>
+  </div>
+  <div class="section-card" style="padding:16px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;text-transform:uppercase">RE Inspection</span><span style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;color:var(--green)" id="d-re-pct">—</span></div>
+    <div class="chart-bar-wrap"><div class="chart-bar" id="d-re-bar" style="width:0%;background:var(--green)"></div></div>
+    <div style="font-size:12px;color:var(--muted);margin-top:6px" id="d-re-label">—</div>
+  </div>
+  <div class="section-card" style="padding:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;text-transform:uppercase">Photos by Category</span><span style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;color:var(--purple)" id="d-photo-total">0</span></div>
+    <div id="d-photo-cats" style="display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+  <div style="text-align:center;padding:16px 0;font-size:12px;color:var(--muted)">Data stored locally on this device</div>
+</div>
+
+<!-- ══ SETTINGS / DRIVE ══ -->
+<div class="page" id="page-settings">
+
+  <!-- Drive Status Banner -->
+  <div class="drive-banner" id="drive-banner">
+    <div class="drive-avatar-placeholder" id="drive-avatar-wrap">☁</div>
+    <div class="drive-info">
+      <div class="drive-info-name" id="drive-user-name">Not connected</div>
+      <div class="drive-info-sub" id="drive-user-email">Connect Google Drive to sync reports &amp; photos</div>
+    </div>
+    <button class="btn-drive-connect" id="drive-connect-btn" onclick="handleDriveAuth()">Connect</button>
+  </div>
+
+  <!-- Folder name -->
+  <div class="section-card">
+    <div class="section-head"><div class="section-num">📁</div><div class="section-title">Drive Folder</div></div>
+    <div class="section-body">
+      <div class="field-row">
+        <label>Folder name in Google Drive</label>
+        <input type="text" id="drive-folder-name" value="TC5-404B-EOD" placeholder="TC5-404B-EOD">
+      </div>
+      <p style="font-size:12px;color:var(--muted);line-height:1.5">Reports are saved as <code style="background:rgba(255,255,255,.08);padding:2px 5px;border-radius:4px;color:var(--accent)">EOD_YYYY-MM-DD_FloorXX.txt</code> and photos into a <code style="background:rgba(255,255,255,.08);padding:2px 5px;border-radius:4px;color:var(--accent)">Photos/</code> sub-folder, both inside this folder.</p>
+    </div>
+  </div>
+
+  <!-- Setup Guide -->
+  <div class="setup-card" id="setup-guide">
+    <div class="setup-title">🔧 One-Time Setup Required</div>
+
+    <div class="setup-step">
+      <div class="setup-step-num">1</div>
+      <div class="setup-step-text">Go to <a href="https://console.cloud.google.com/" target="_blank">console.cloud.google.com</a> → create a new project (e.g. <strong>TC5-EOD-App</strong>).</div>
+    </div>
+    <div class="setup-step">
+      <div class="setup-step-num">2</div>
+      <div class="setup-step-text">In the project, go to <strong>APIs &amp; Services → Library</strong> and enable <strong>Google Drive API</strong>.</div>
+    </div>
+    <div class="setup-step">
+      <div class="setup-step-num">3</div>
+      <div class="setup-step-text">Go to <strong>APIs &amp; Services → OAuth consent screen</strong>. Choose <strong>External</strong>, fill in App name (e.g. TC5 EOD), add your email. Under Scopes add <code>drive.file</code>. Add your email as a Test User. Save.</div>
+    </div>
+    <div class="setup-step">
+      <div class="setup-step-num">4</div>
+      <div class="setup-step-text">Go to <strong>Credentials → Create Credentials → OAuth 2.0 Client ID</strong>. Choose <strong>Web application</strong>. Under <strong>Authorised JavaScript origins</strong> add <code>null</code> (for local file) <em>and</em> the URL of wherever you host this file. Copy the <strong>Client ID</strong>.</div>
+    </div>
+    <div class="setup-step">
+      <div class="setup-step-num">5</div>
+      <div class="setup-step-text">Paste your Client ID below and tap Save.</div>
+    </div>
+
+    <input class="setup-input" type="text" id="client-id-input" placeholder="Paste Google OAuth Client ID here (ends in .apps.googleusercontent.com)">
+    <button class="btn-setup-save" onclick="saveClientId()">💾 Save Client ID</button>
+  </div>
+
+  <!-- Sync Actions -->
+  <div class="section-card" id="sync-actions" style="display:none">
+    <div class="section-head"><div class="section-num">⚡</div><div class="section-title">Sync Actions</div></div>
+    <div class="section-body">
+      <button class="modal-btn drive" onclick="syncAllReports()" style="width:100%;height:46px;border-radius:10px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;letter-spacing:.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
+        ☁ Upload All Reports to Drive
+      </button>
+      <button class="modal-btn drive" onclick="syncAllPhotos()" style="width:100%;height:46px;border-radius:10px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;letter-spacing:.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
+        🖼 Upload All Photos to Drive
+      </button>
+      <p style="font-size:12px;color:var(--muted);line-height:1.5;text-align:center">Already-synced items are skipped. New items are added.</p>
+    </div>
+  </div>
+
+</div><!-- /settings -->
+
+</main>
+
+<!-- Submit bar -->
+<div class="submit-bar" id="submit-bar">
+  <div class="submit-bar-inner">
+    <button class="btn-submit" onclick="submitReport()">✓ Save Report</button>
+    <button class="btn-drive-save" id="btn-drive-submit" onclick="submitAndUpload()" title="Save &amp; sync to Drive" disabled>☁</button>
+  </div>
+</div>
+
+<!-- Record modal -->
+<div class="modal-overlay" id="record-modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title"></div>
+    <div id="modal-body"></div>
+    <div class="modal-actions">
+      <button class="modal-btn drive" id="modal-drive-btn" onclick="uploadReportFromModal()">☁ Upload to Google Drive</button>
+      <button class="modal-btn close" onclick="document.getElementById('record-modal').classList.remove('open')">Close</button>
+      <button class="modal-btn danger" id="modal-delete-btn">🗑 Delete Report</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <div class="lightbox-header">
+    <div class="lightbox-meta">
+      <div class="lightbox-cat" id="lb-cat"></div>
+      <div class="lightbox-info" id="lb-info"></div>
+    </div>
+    <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  </div>
+  <div class="lightbox-img-wrap">
+    <button class="lb-nav lb-prev" onclick="lbNav(-1)">‹</button>
+    <img id="lb-img" src="" alt="">
+    <button class="lb-nav lb-next" onclick="lbNav(1)">›</button>
+  </div>
+  <div class="lightbox-caption" id="lb-caption"></div>
+  <div class="lb-counter" id="lb-counter"></div>
+  <div class="lightbox-footer">
+    <button class="lb-btn danger" onclick="deleteCurrentPhoto()">🗑</button>
+    <button class="lb-btn primary" onclick="downloadCurrentPhoto()">⬇ Save</button>
+    <button class="lb-btn drive" id="lb-drive-btn" onclick="uploadCurrentPhotoToDrive()">☁ Drive</button>
+  </div>
+</div>
+
+<!-- Progress overlay -->
+<div class="progress-overlay" id="progress-overlay">
+  <div class="progress-spinner"></div>
+  <div class="progress-text" id="progress-text">Uploading…</div>
+  <div class="progress-sub" id="progress-sub"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════
+//  CONSTANTS & STORAGE
+// ═══════════════════════════════════════
+const REPORTS_KEY  = 'tc5_404b_reports';
+const PHOTOS_KEY   = 'tc5_404b_photos';
+const CLIENT_ID_KEY= 'tc5_gdrive_client_id';
+const TOKEN_KEY    = 'tc5_gdrive_token';
+const FOLDER_KEY   = 'tc5_gdrive_folder_id';
+const USER_KEY     = 'tc5_gdrive_user';
+
+const CAT_COLORS={headcount:'#0891B2',hoisting:'#1D6FA4',delivery:'#B45309',bedding:'#15803D',rebar:'#7C3AED',formwork:'#9A3412',casting:'#DC2626',issue:'#B91C1C',other:'#374151'};
+const CAT_LABELS={headcount:'👥 Headcount',hoisting:'🏗 Hoisting',delivery:'🚛 Delivery',bedding:'🪣 Bedding',rebar:'🔩 Rebar',formwork:'🪵 Formwork',casting:'🏛 Casting',issue:'⚠ Issue',other:'📌 Other'};
+const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
+
+function loadReports(){try{return JSON.parse(localStorage.getItem(REPORTS_KEY))||[];}catch{return[];}}
+function saveReports(a){localStorage.setItem(REPORTS_KEY,JSON.stringify(a));}
+function loadPhotos(){try{return JSON.parse(localStorage.getItem(PHOTOS_KEY))||[];}catch{return[];}}
+function storePhotos(a){localStorage.setItem(PHOTOS_KEY,JSON.stringify(a));}
+function getClientId(){return localStorage.getItem(CLIENT_ID_KEY)||'';}
+function getToken(){return localStorage.getItem(TOKEN_KEY)||'';}
+function getUser(){try{return JSON.parse(localStorage.getItem(USER_KEY));}catch{return null;}}
+
+// ═══════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════
+document.addEventListener('DOMContentLoaded',()=>{
+  const pad=n=>String(n).padStart(2,'0');
+  const t=new Date();
+  const d=`${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`;
+  document.getElementById('f-date').value=d;
+  document.getElementById('photo-filter-date').value=d;
+  // Restore client ID in setup field
+  const cid=getClientId();
+  if(cid)document.getElementById('client-id-input').value=cid;
+  updateDriveUI();
+  renderRecords();renderDashboard();renderPhotos();
+  // Handle OAuth redirect (token in URL hash)
+  handleOAuthRedirect();
+});
+
+// ═══════════════════════════════════════
+//  NAV
+// ═══════════════════════════════════════
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+  const isForm=id==='form';
+  document.getElementById('submit-bar').style.display=isForm?'block':'none';
+  if(id==='records')   renderRecords();
+  if(id==='dashboard') renderDashboard();
+  if(id==='photos')    renderPhotos();
+  if(id==='settings')  renderSettingsPage();
+}
+
+// ═══════════════════════════════════════
+//  FORM
+// ═══════════════════════════════════════
+function step(id,d){const e=document.getElementById(id);e.textContent=Math.max(0,(parseInt(e.textContent)||0)+d);}
+function toggleChip(el){el.classList.toggle('selected');}
+function toggleCastFields(){document.getElementById('cast-fields').style.display=document.getElementById('cast-yn').checked?'flex':'none';}
+let qrTags=[];
+function addQR(){const i=document.getElementById('qr-input'),v=i.value.trim().toUpperCase();if(!v)return;if(qrTags.includes(v)){showToast('Already added','error');return;}qrTags.push(v);i.value='';renderQRTags();}
+function removeQR(v){qrTags=qrTags.filter(t=>t!==v);renderQRTags();}
+function renderQRTags(){document.getElementById('qr-tags').innerHTML=qrTags.map(t=>`<div class="tag">${t}<button onclick="removeQR('${t}')">✕</button></div>`).join('');}
+
+function collectForm(){
+  const g=id=>(document.getElementById(id).value||'').trim();
+  const n=id=>parseFloat(document.getElementById(id).value)||0;
+  const c=id=>document.getElementById(id).checked;
+  const s=id=>parseInt(document.getElementById(id).textContent)||0;
+  return{
+    id:Date.now(),date:g('f-date'),floor:g('f-floor'),
+    manpower:{installer:s('mp-a'),tcOp:s('mp-b'),liftingSup:s('mp-c'),rigger:s('mp-d')},
+    hoisting:{firstLift:g('h-firstlift'),count:n('h-count'),
+      types:[...document.querySelectorAll('#element-chips .chip.selected')].map(x=>x.textContent),
+      finish:g('h-finish'),submitter:g('h-submitter')},
+    postCon:{bedded:n('pc-bedded'),ids:g('pc-ids')},
+    rcWorks:{rebar:n('rc-rebar'),formwork:n('rc-fw'),reInspected:c('rc-re'),inspRef:g('rc-ref')},
+    casting:{done:c('cast-yn'),volume:n('cast-vol'),start:g('cast-start'),end:g('cast-end')},
+    qr:{failures:[...qrTags],reportedToIPS:c('qr-ips')},
+    tcConflicts:{incidents:n('tc-incidents'),duration:n('tc-duration'),cause:g('tc-cause')},
+    issues:{issues:g('iss-issues'),action:g('iss-action'),pending:g('iss-pending')},
+    driveSynced:false
+  };
+}
+
+function submitReport(){
+  const data=collectForm();
+  if(!data.date){showToast('Please set a date','error');return;}
+  if(!data.floor){showToast('Please enter floor / zone','error');return;}
+  const reports=loadReports();
+  const idx=reports.findIndex(r=>r.date===data.date&&r.floor===data.floor);
+  if(idx>=0){if(!confirm(`Replace existing report for ${data.floor} on ${formatDate(data.date)}?`))return;reports[idx]=data;}
+  else reports.unshift(data);
+  saveReports(reports);
+  showToast('✓ Report saved locally!');
+  clearForm();renderDashboard();
+}
+
+async function submitAndUpload(){
+  const data=collectForm();
+  if(!data.date){showToast('Please set a date','error');return;}
+  if(!data.floor){showToast('Please enter floor / zone','error');return;}
+  const reports=loadReports();
+  const idx=reports.findIndex(r=>r.date===data.date&&r.floor===data.floor);
+  if(idx>=0){if(!confirm(`Replace existing report for ${data.floor} on ${formatDate(data.date)}?`))return;reports[idx]=data;}
+  else reports.unshift(data);
+  saveReports(reports);
+  clearForm();
+  await uploadReportToDrive(data);
+}
+
+function clearForm(){
+  ['mp-a','mp-b','mp-c','mp-d'].forEach(id=>document.getElementById(id).textContent='0');
+  ['h-firstlift','h-count','h-finish','h-submitter','pc-bedded','pc-ids','rc-rebar','rc-fw','rc-ref','cast-vol','cast-start','cast-end','tc-incidents','tc-duration','tc-cause','iss-issues','iss-action','iss-pending'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  ['rc-re','cast-yn','qr-ips'].forEach(id=>document.getElementById(id).checked=false);
+  document.querySelectorAll('#element-chips .chip').forEach(c=>c.classList.remove('selected'));
+  qrTags=[];renderQRTags();
+  document.getElementById('cast-fields').style.display='none';
+  document.getElementById('f-floor').value='';
+}
+
+// ═══════════════════════════════════════
+//  RECORDS
+// ═══════════════════════════════════════
+let _modalReportId=null;
+function renderRecords(){
+  const reports=loadReports();
+  document.getElementById('records-count').textContent=`${reports.length} Report${reports.length!==1?'s':''}`;
+  const list=document.getElementById('records-list');
+  if(!reports.length){list.innerHTML=`<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No reports yet.</div></div>`;return;}
+  list.innerHTML=reports.map(r=>{
+    const fl=r.hoisting.firstLift,onTime=fl&&fl<='07:30',qF=r.qr.failures.length;
+    return`<div class="record-card" onclick="showRecord(${r.id})">
+      <div class="record-card-head">
+        <div><div class="record-date">${formatDate(r.date)}</div><div style="font-size:12px;color:var(--muted);margin-top:2px">${r.hoisting.submitter||'No submitter'}</div></div>
+        <div class="record-badges">
+          ${r.driveSynced?'<div class="record-synced-badge">☁ Synced</div>':''}
+          <div class="record-floor">${r.floor}</div>
+        </div>
+      </div>
+      <div class="record-stats">
+        <div class="stat-pill">🏗 <span class="val">${r.hoisting.count||0}</span> pcs</div>
+        <div class="stat-pill ${onTime?'ok':fl?'warn':''}">⏱ <span class="val">${fl||'—'}</span></div>
+        ${qF>0?`<div class="stat-pill alert">⚠ QR <span class="val">${qF}</span></div>`:''}
+        ${r.tcConflicts.incidents>0?`<div class="stat-pill warn">🚧 TC×<span class="val">${r.tcConflicts.incidents}</span></div>`:''}
+        ${r.casting.done?`<div class="stat-pill ok">🪣 Cast</div>`:''}
+        ${r.rcWorks.reInspected?`<div class="stat-pill ok">✓ RE</div>`:''}
+      </div></div>`;
+  }).join('');
+}
+
+function formatDate(d){if(!d)return'—';const[y,m,day]=d.split('-');return`${parseInt(day)} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][parseInt(m)-1]} ${y}`;}
+
+function showRecord(id){
+  const r=loadReports().find(x=>x.id===id);if(!r)return;
+  _modalReportId=id;
+  document.getElementById('modal-title').textContent=`${r.floor} · ${formatDate(r.date)}`;
+  const rows=[
+    ['Installer/TC/LS/Rigger',`${r.manpower.installer}/${r.manpower.tcOp}/${r.manpower.liftingSup}/${r.manpower.rigger}`],
+    ['First Lift',r.hoisting.firstLift||'—'],['Elements',`${r.hoisting.count} pcs — ${r.hoisting.types.join(', ')||'none'}`],
+    ['TC5 Finish',r.hoisting.finish||'—'],['Bedded/Grouted',`${r.postCon.bedded} pcs`],
+    ['Rebar/Mesh',r.rcWorks.rebar?`${r.rcWorks.rebar} m²`:'Nil'],['Formwork',r.rcWorks.formwork?`${r.rcWorks.formwork} m²`:'Nil'],
+    ['RE Inspected',r.rcWorks.reInspected?`Yes — ${r.rcWorks.inspRef||'—'}`:'No'],
+    ['Casting',r.casting.done?`Yes · ${r.casting.volume}m³ · ${r.casting.start}–${r.casting.end}`:'No'],
+    ['QR Failures',r.qr.failures.length?r.qr.failures.join(', '):'Nil'],['IPS Reported',r.qr.reportedToIPS?'Yes':'No'],
+    ['TC Conflicts',r.tcConflicts.incidents?`${r.tcConflicts.incidents} inc · ${r.tcConflicts.duration}min · ${r.tcConflicts.cause}`:'Nil'],
+    ['Issues',r.issues.issues||'Nil'],['Action',r.issues.action||'Nil'],['Pending',r.issues.pending||'Nil'],
+    ['Drive Status',r.driveSynced?'☁ Synced':'Not uploaded'],['Submitted By',r.hoisting.submitter||'—'],
+  ];
+  document.getElementById('modal-body').innerHTML=rows.map(([k,v])=>`<div class="modal-row"><div class="modal-key">${k}</div><div class="modal-val">${v}</div></div>`).join('');
+  const driveBtn=document.getElementById('modal-drive-btn');
+  driveBtn.textContent=r.driveSynced?'☁ Re-upload to Drive':'☁ Upload to Google Drive';
+  document.getElementById('modal-delete-btn').onclick=()=>deleteRecord(id);
+  document.getElementById('record-modal').classList.add('open');
+}
+
+async function uploadReportFromModal(){
+  if(!_modalReportId)return;
+  document.getElementById('record-modal').classList.remove('open');
+  const r=loadReports().find(x=>x.id===_modalReportId);
+  if(r) await uploadReportToDrive(r);
+}
+
+function deleteRecord(id){
+  if(!confirm('Delete this report?'))return;
+  saveReports(loadReports().filter(r=>r.id!==id));
+  document.getElementById('record-modal').classList.remove('open');
+  renderRecords();renderDashboard();showToast('Report deleted');
+}
+
+// ═══════════════════════════════════════
+//  PHOTOS
+// ═══════════════════════════════════════
+let pendingPhotos=[];
+let activeCatFilter='all';
+let lbPhotos=[];
+let lbIndex=0;
+
+function setCatFilter(cat,el){activeCatFilter=cat;document.querySelectorAll('.cat-pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');renderPhotos();}
+
+function handlePhotoInput(input){
+  const files=Array.from(input.files);if(!files.length)return;
+  let done=0;
+  files.forEach(file=>{
+    const r=new FileReader();
+    r.onload=e=>{pendingPhotos.push({dataURL:e.target.result,name:file.name});done++;if(done===files.length)renderPreviewStrip();};
+    r.readAsDataURL(file);
+  });
+  input.value='';
+}
+
+function renderPreviewStrip(){
+  document.getElementById('preview-strip').innerHTML=pendingPhotos.map((p,i)=>
+    `<div class="preview-item"><img src="${p.dataURL}" alt=""><button class="preview-del" onclick="removePending(${i})">✕</button></div>`).join('');
+  const hasPhotos=pendingPhotos.length>0;
+  document.getElementById('btn-save-photos').disabled=!hasPhotos;
+  document.getElementById('btn-drive-photo-save').disabled=!hasPhotos;
+}
+
+function removePending(i){pendingPhotos.splice(i,1);renderPreviewStrip();}
+
+function buildPhotoObjects(){
+  const cat=document.getElementById('photo-cat').value;
+  const caption=document.getElementById('photo-caption').value.trim();
+  const elemId=document.getElementById('photo-element-id').value.trim().toUpperCase();
+  const date=document.getElementById('photo-filter-date').value||document.getElementById('f-date').value;
+  const floor=document.getElementById('f-floor').value.trim()||'';
+  const now=new Date();
+  const timeStr=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  return pendingPhotos.map(p=>({id:Date.now()+Math.random(),date,floor,cat,caption,elemId,time:timeStr,dataURL:p.dataURL,driveSynced:false}));
+}
+
+function savePhotosLocal(){
+  if(!pendingPhotos.length)return;
+  const newPhotos=buildPhotoObjects();
+  const photos=loadPhotos();
+  newPhotos.forEach(p=>photos.unshift(p));
+  try{storePhotos(photos);showToast(`✓ ${newPhotos.length} photo${newPhotos.length>1?'s':''} saved!`);}
+  catch(e){showToast('Storage full — delete old photos first','error');return;}
+  pendingPhotos=[];renderPreviewStrip();
+  document.getElementById('photo-caption').value='';document.getElementById('photo-element-id').value='';
+  renderPhotos();renderDashboard();
+}
+
+async function savePhotosAndUploadToDrive(){
+  if(!pendingPhotos.length)return;
+  const newPhotos=buildPhotoObjects();
+  const photos=loadPhotos();
+  newPhotos.forEach(p=>photos.unshift(p));
+  try{storePhotos(photos);}
+  catch(e){showToast('Storage full — delete old photos first','error');return;}
+  pendingPhotos=[];renderPreviewStrip();
+  document.getElementById('photo-caption').value='';document.getElementById('photo-element-id').value='';
+  renderPhotos();renderDashboard();
+  // Upload each
+  showProgress('Uploading photos to Drive…','0 / '+newPhotos.length);
+  let ok=0;
+  for(const p of newPhotos){
+    await uploadPhotoToDrive(p);
+    ok++;
+    setProgressSub(`${ok} / ${newPhotos.length} uploaded`);
+  }
+  hideProgress();
+  showToast(`☁ ${ok} photo${ok>1?'s':''} uploaded to Drive!`,'info');
+  renderPhotos();
+}
+
+function renderPhotos(){
+  const all=loadPhotos();
+  const df=document.getElementById('photo-filter-date').value;
+  let filtered=all;
+  if(df)filtered=filtered.filter(p=>p.date===df);
+  if(activeCatFilter!=='all')filtered=filtered.filter(p=>p.cat===activeCatFilter);
+  document.getElementById('photo-count-badge').textContent=`${filtered.length} Photo${filtered.length!==1?'s':''}`;
+  lbPhotos=filtered;
+  const wrap=document.getElementById('photo-grid-wrap');
+  if(!filtered.length){wrap.innerHTML=`<div class="photo-empty"><div class="photo-empty-icon">📷</div><div class="photo-empty-text">No photos for this filter.<br>Tap Camera or Gallery above to add.</div></div>`;return;}
+  const groups={};
+  filtered.forEach(p=>{if(!groups[p.date])groups[p.date]=[];groups[p.date].push(p);});
+  let html='<div class="photo-grid">';
+  Object.keys(groups).sort((a,b)=>b.localeCompare(a)).forEach(date=>{
+    const g=groups[date];
+    html+=`<div class="photo-group-header"><span>${formatDate(date)} — ${g.length} photo${g.length!==1?'s':''}</span></div>`;
+    g.forEach(p=>{
+      const idx=filtered.indexOf(p);
+      const em=(CAT_LABELS[p.cat]||'📌').split(' ')[0];
+      html+=`<div class="photo-thumb" onclick="openLightbox(${idx})">
+        <img src="${p.dataURL}" alt="" loading="lazy">
+        <div class="thumb-cat">${em} ${p.cat}</div>
+        ${p.time?`<div class="thumb-time">${p.time}</div>`:''}
+        ${p.driveSynced?'<div class="thumb-synced">☁</div>':''}
+      </div>`;
+    });
+  });
+  html+='</div>';
+  wrap.innerHTML=html;
+}
+
+// LIGHTBOX
+function openLightbox(idx){lbIndex=idx;renderLbFrame();document.getElementById('lightbox').classList.add('open');}
+function closeLightbox(){document.getElementById('lightbox').classList.remove('open');}
+function lbNav(d){lbIndex=(lbIndex+d+lbPhotos.length)%lbPhotos.length;renderLbFrame();}
+function renderLbFrame(){
+  const p=lbPhotos[lbIndex];if(!p)return;
+  document.getElementById('lb-img').src=p.dataURL;
+  document.getElementById('lb-cat').textContent=(CAT_LABELS[p.cat]||p.cat).toUpperCase();
+  document.getElementById('lb-cat').style.color=CAT_COLORS[p.cat]||'var(--cyan)';
+  document.getElementById('lb-info').textContent=[formatDate(p.date),p.time,p.floor,p.elemId].filter(Boolean).join(' · ');
+  const cap=document.getElementById('lb-caption');cap.textContent=p.caption||'';cap.style.display=p.caption?'':'none';
+  document.getElementById('lb-counter').textContent=`${lbIndex+1} / ${lbPhotos.length}`;
+  const driveBtn=document.getElementById('lb-drive-btn');
+  driveBtn.textContent=p.driveSynced?'☁ Re-upload':'☁ Drive';
+}
+function deleteCurrentPhoto(){
+  if(!confirm('Delete this photo?'))return;
+  const p=lbPhotos[lbIndex];
+  storePhotos(loadPhotos().filter(x=>x.id!==p.id));
+  if(lbPhotos.length<=1){closeLightbox();}else{lbIndex=Math.min(lbIndex,lbPhotos.length-2);}
+  renderPhotos();renderDashboard();showToast('Photo deleted');
+}
+function downloadCurrentPhoto(){
+  const p=lbPhotos[lbIndex];const a=document.createElement('a');
+  a.href=p.dataURL;a.download=`TC5_404B_${p.cat}_${p.date}_${(p.time||'photo').replace(/:/g,'-')}.jpg`;a.click();
+}
+async function uploadCurrentPhotoToDrive(){
+  const p=lbPhotos[lbIndex];
+  await uploadPhotoToDrive(p);
+  renderPhotos();renderLbFrame();
+}
+
+let _tx=null;
+document.getElementById('lightbox').addEventListener('touchstart',e=>{_tx=e.touches[0].clientX;},{passive:true});
+document.getElementById('lightbox').addEventListener('touchend',e=>{if(_tx===null)return;const dx=e.changedTouches[0].clientX-_tx;if(Math.abs(dx)>50)lbNav(dx<0?1:-1);_tx=null;},{passive:true});
+
+// ═══════════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════════
+function renderDashboard(){
+  const reports=loadReports();const n=reports.length;
+  const el=id=>document.getElementById(id);
+  el('d-total').textContent=n;
+  if(n){
+    el('d-avg-elements').textContent=(reports.reduce((s,r)=>s+(r.hoisting.count||0),0)/n).toFixed(1);
+    el('d-qr-total').textContent=reports.reduce((s,r)=>s+r.qr.failures.length,0);
+    el('d-tc-mins').textContent=reports.reduce((s,r)=>s+(r.tcConflicts.duration||0),0);
+    const wl=reports.filter(r=>r.hoisting.firstLift);const ot=wl.filter(r=>r.hoisting.firstLift<='07:30').length;
+    if(wl.length){const p=Math.round(ot/wl.length*100);el('d-ontime-pct').textContent=p+'%';el('d-ontime-bar').style.width=p+'%';el('d-ontime-label').textContent=`${ot} of ${wl.length} days on time`;}
+    const cast=reports.filter(r=>r.casting.done);
+    el('d-casting-days').textContent=cast.length;
+    el('d-casting-vol').textContent=`Total volume: ${cast.reduce((s,r)=>s+(r.casting.volume||0),0).toFixed(1)} m³`;
+    const wf=reports.filter(r=>r.rcWorks.formwork>0);
+    if(wf.length){const re=wf.filter(r=>r.rcWorks.reInspected).length;const p=Math.round(re/wf.length*100);el('d-re-pct').textContent=p+'%';el('d-re-bar').style.width=p+'%';el('d-re-label').textContent=`${re} of ${wf.length} formwork days inspected`;}
+    else{el('d-re-pct').textContent='N/A';el('d-re-label').textContent='No formwork days recorded';}
+  }else{['d-avg-elements','d-qr-total','d-tc-mins','d-ontime-pct','d-re-pct'].forEach(id=>{const e=el(id);if(e)e.textContent='—';});}
+  const photos=loadPhotos();el('d-photo-total').textContent=photos.length;
+  const cats={};photos.forEach(p=>{cats[p.cat]=(cats[p.cat]||0)+1;});
+  const sorted=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  el('d-photo-cats').innerHTML=sorted.length?sorted.map(([cat,count])=>{const pct=photos.length?Math.round(count/photos.length*100):0;return`<div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px;color:var(--text)">${CAT_LABELS[cat]||cat}</span><span style="font-size:13px;color:var(--muted);font-weight:600">${count}</span></div><div class="chart-bar-wrap"><div class="chart-bar" style="width:${pct}%;background:${CAT_COLORS[cat]||'var(--cyan)'}"></div></div></div>`;}).join(''):'<div style="font-size:13px;color:var(--muted)">No photos yet</div>';
+}
+
+// ═══════════════════════════════════════
+//  CSV EXPORT
+// ═══════════════════════════════════════
+function exportCSV(){
+  const reports=loadReports();if(!reports.length){showToast('No data to export','error');return;}
+  const headers=['Date','Floor','Installer','TC Op','Lifting Sup','Rigger','First Lift','Elements','Element Types','TC5 Finish','Submitter','Bedded','Rebar m²','Formwork m²','RE Inspected','Casting','Cast Volume','QR Failures','QR IDs','IPS Reported','TC Incidents','TC Duration','TC Cause','Issues','Action','Pending','Drive Synced'];
+  const rows=reports.map(r=>[r.date,r.floor,r.manpower.installer,r.manpower.tcOp,r.manpower.liftingSup,r.manpower.rigger,r.hoisting.firstLift,r.hoisting.count,r.hoisting.types.join(';'),r.hoisting.finish,r.hoisting.submitter,r.postCon.bedded,r.rcWorks.rebar,r.rcWorks.formwork,r.rcWorks.reInspected?'Y':'N',r.casting.done?'Y':'N',r.casting.volume,r.qr.failures.length,r.qr.failures.join(';'),r.qr.reportedToIPS?'Y':'N',r.tcConflicts.incidents,r.tcConflicts.duration,r.tcConflicts.cause,r.issues.issues,r.issues.action,r.issues.pending,r.driveSynced?'Y':'N'].map(v=>`"${String(v||'').replace(/"/g,'""')}"`));
+  const csv=[headers.join(','),...rows.map(r=>r.join(','))].join('\n');
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  const a=document.createElement('a');a.href=url;a.download='TC5_404B_EOD_Reports.csv';a.click();URL.revokeObjectURL(url);
+  showToast('CSV exported!');
+}
+
+// ═══════════════════════════════════════
+//  SETTINGS PAGE
+// ═══════════════════════════════════════
+function renderSettingsPage(){
+  updateDriveUI();
+  const cid=getClientId();
+  if(cid)document.getElementById('client-id-input').value=cid;
+}
+
+function saveClientId(){
+  const val=document.getElementById('client-id-input').value.trim();
+  if(!val||!val.includes('googleusercontent.com')){showToast('Please enter a valid Google Client ID','error');return;}
+  localStorage.setItem(CLIENT_ID_KEY,val);
+  showToast('✓ Client ID saved!');
+  updateDriveUI();
+}
+
+function updateDriveUI(){
+  const token=getToken();
+  const user=getUser();
+  const hasClientId=!!getClientId();
+  const connected=!!(token&&user);
+
+  // Header icon
+  const btn=document.getElementById('drive-status-btn');
+  if(btn){btn.textContent=connected?'☁✓':'☁';btn.classList.toggle('gdrive-connected',connected);}
+
+  // Drive button in submit bar
+  const driveSubmit=document.getElementById('btn-drive-submit');
+  if(driveSubmit)driveSubmit.disabled=!connected;
+
+  // Drive photo button
+  const drivePhoto=document.getElementById('btn-drive-photo-save');
+  if(drivePhoto)drivePhoto.disabled=!connected||pendingPhotos.length===0;
+
+  const banner=document.getElementById('drive-banner');
+  const connectBtn=document.getElementById('drive-connect-btn');
+  const nameEl=document.getElementById('drive-user-name');
+  const emailEl=document.getElementById('drive-user-email');
+  const avatarWrap=document.getElementById('drive-avatar-wrap');
+  const setupGuide=document.getElementById('setup-guide');
+  const syncActions=document.getElementById('sync-actions');
+
+  if(!banner)return;
+
+  if(connected&&user){
+    banner.classList.add('connected');
+    nameEl.textContent=user.name||'Google User';
+    emailEl.textContent=user.email||'Connected';
+    if(user.picture){avatarWrap.innerHTML=`<img class="drive-avatar" src="${user.picture}" alt="">`;}
+    connectBtn.textContent='Disconnect';connectBtn.classList.add('disconnect');
+    connectBtn.onclick=disconnectDrive;
+    if(setupGuide)setupGuide.style.display='none';
+    if(syncActions)syncActions.style.display='';
+  }else{
+    banner.classList.remove('connected');
+    nameEl.textContent='Not connected';
+    emailEl.textContent='Connect Google Drive to sync reports & photos';
+    avatarWrap.innerHTML='☁';
+    connectBtn.textContent=hasClientId?'Connect':'Connect';
+    connectBtn.classList.remove('disconnect');
+    connectBtn.onclick=handleDriveAuth;
+    if(setupGuide)setupGuide.style.display=hasClientId?'none':'';
+    if(syncActions)syncActions.style.display='none';
+  }
+}
+
+function disconnectDrive(){
+  if(!confirm('Disconnect Google Drive? Locally saved data will remain.'))return;
+  localStorage.removeItem(TOKEN_KEY);localStorage.removeItem(USER_KEY);localStorage.removeItem(FOLDER_KEY);
+  updateDriveUI();showToast('Disconnected from Google Drive');
+}
+
+// ═══════════════════════════════════════
+//  GOOGLE OAUTH (PKCE implicit — for local file)
+// ═══════════════════════════════════════
+function handleDriveAuth(){
+  const clientId=getClientId();
+  if(!clientId){showPage('settings',document.querySelector('[data-page=settings]'));showToast('Please enter your Client ID first','error');return;}
+  const params=new URLSearchParams({
+    client_id:clientId,
+    redirect_uri:location.href.split('#')[0].split('?')[0],
+    response_type:'token',
+    scope:DRIVE_SCOPE+' https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email',
+    include_granted_scopes:'true',
+    prompt:'select_account',
+  });
+  window.location.href=`https://accounts.google.com/o/oauth2/v2/auth?${params}`;
+}
+
+function handleOAuthRedirect(){
+  const hash=window.location.hash;
+  if(!hash||!hash.includes('access_token'))return;
+  const params=new URLSearchParams(hash.replace('#',''));
+  const token=params.get('access_token');
+  if(!token)return;
+  const exp=Date.now()+(parseInt(params.get('expires_in')||3600)*1000);
+  localStorage.setItem(TOKEN_KEY,JSON.stringify({token,exp}));
+  // Clear hash from URL
+  history.replaceState(null,null,' ');
+  // Fetch user info
+  fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+token}})
+    .then(r=>r.json())
+    .then(user=>{
+      localStorage.setItem(USER_KEY,JSON.stringify({name:user.name,email:user.email,picture:user.picture}));
+      updateDriveUI();
+      showToast(`☁ Connected as ${user.name||user.email}`,'info');
+    }).catch(()=>{updateDriveUI();showToast('☁ Drive connected!','info');});
+}
+
+function getValidToken(){
+  try{
+    const stored=JSON.parse(localStorage.getItem(TOKEN_KEY));
+    if(!stored)return null;
+    if(Date.now()>stored.exp-60000){localStorage.removeItem(TOKEN_KEY);return null;}
+    return stored.token;
+  }catch{return null;}
+}
+
+// ═══════════════════════════════════════
+//  GOOGLE DRIVE API CALLS
+// ═══════════════════════════════════════
+async function ensureFolderExists(){
+  const cached=localStorage.getItem(FOLDER_KEY);
+  if(cached)return cached;
+  const token=getValidToken();if(!token)throw new Error('Not authenticated');
+  const folderName=document.getElementById('drive-folder-name')?.value||'TC5-404B-EOD';
+  // Search for existing folder
+  const search=await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(`name='${folderName}' and mimeType='application/vnd.google-apps.folder' and trashed=false`)}&fields=files(id,name)`,{headers:{Authorization:'Bearer '+token}});
+  const sData=await search.json();
+  if(sData.files&&sData.files.length>0){const id=sData.files[0].id;localStorage.setItem(FOLDER_KEY,id);return id;}
+  // Create folder
+  const create=await fetch('https://www.googleapis.com/drive/v3/files',{
+    method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+    body:JSON.stringify({name:folderName,mimeType:'application/vnd.google-apps.folder'})
+  });
+  const cData=await create.json();
+  localStorage.setItem(FOLDER_KEY,cData.id);return cData.id;
+}
+
+async function ensurePhotosFolderExists(parentId){
+  const key=FOLDER_KEY+'_photos';
+  const cached=localStorage.getItem(key);
+  if(cached)return cached;
+  const token=getValidToken();if(!token)throw new Error('Not authenticated');
+  const search=await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(`name='Photos' and mimeType='application/vnd.google-apps.folder' and '${parentId}' in parents and trashed=false`)}&fields=files(id,name)`,{headers:{Authorization:'Bearer '+token}});
+  const sData=await search.json();
+  if(sData.files&&sData.files.length>0){const id=sData.files[0].id;localStorage.setItem(key,id);return id;}
+  const create=await fetch('https://www.googleapis.com/drive/v3/files',{
+    method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+    body:JSON.stringify({name:'Photos',mimeType:'application/vnd.google-apps.folder',parents:[parentId]})
+  });
+  const cData=await create.json();localStorage.setItem(key,cData.id);return cData.id;
+}
+
+function buildReportText(r){
+  const yn=b=>b?'Yes':'No';
+  return[
+    `TC5 AWC 404B — End of Day Report`,
+    `Date: ${r.date}  |  Floor/Zone: ${r.floor}`,
+    `Submitted by: ${r.hoisting.submitter||'—'}`,
+    ``,
+    `── MANPOWER ──────────────────────────`,
+    `Installer: ${r.manpower.installer}  |  TC Operator: ${r.manpower.tcOp}  |  Lifting Sup: ${r.manpower.liftingSup}  |  Signal/Rigger: ${r.manpower.rigger}`,
+    ``,
+    `── HOISTING ──────────────────────────`,
+    `First Lift: ${r.hoisting.firstLift||'—'}  (Target: 07:30)`,
+    `Elements Hoisted: ${r.hoisting.count} pcs`,
+    `Types: ${r.hoisting.types.join(', ')||'—'}`,
+    `TC5 Finish: ${r.hoisting.finish||'—'}`,
+    ``,
+    `── POST-CONCRETE WORKS ───────────────`,
+    `Bedded/Grouted: ${r.postCon.bedded} pcs`,
+    `Element IDs: ${r.postCon.ids||'—'}`,
+    ``,
+    `── IN-SITU RC WORKS ──────────────────`,
+    `Rebar/Mesh: ${r.rcWorks.rebar||0} m²`,
+    `Formwork Closed: ${r.rcWorks.formwork||0} m²`,
+    `RE Inspection: ${yn(r.rcWorks.reInspected)}  |  Ref: ${r.rcWorks.inspRef||'—'}`,
+    ``,
+    `── CONCRETE CASTING ──────────────────`,
+    `Casting: ${yn(r.casting.done)}${r.casting.done?`  |  ${r.casting.volume} m³  |  ${r.casting.start}–${r.casting.end}`:''}`,
+    ``,
+    `── QR CODE & COMPLIANCE ──────────────`,
+    `QR Failures: ${r.qr.failures.length} pcs  |  IDs: ${r.qr.failures.join(', ')||'Nil'}`,
+    `Reported to IPS: ${yn(r.qr.reportedToIPS)}`,
+    ``,
+    `── TC CONFLICTS ──────────────────────`,
+    `Incidents: ${r.tcConflicts.incidents}  |  Duration: ${r.tcConflicts.duration} min`,
+    `Cause: ${r.tcConflicts.cause||'Nil'}`,
+    ``,
+    `── ISSUES & ACTIONS ──────────────────`,
+    `Issues: ${r.issues.issues||'Nil'}`,
+    `Action Taken: ${r.issues.action||'Nil'}`,
+    `Pending: ${r.issues.pending||'Nil'}`,
+    ``,
+    `─────────────────────────────────────`,
+    `Generated: ${new Date().toISOString()}`,
+  ].join('\n');
+}
+
+async function uploadReportToDrive(report){
+  const token=getValidToken();
+  if(!token){
+    showToast('Not connected to Drive — tap ⚙ Drive tab to connect','error');
+    return;
+  }
+  showProgress('Uploading report to Drive…',`${report.floor} · ${formatDate(report.date)}`);
+  try{
+    const folderId=await ensureFolderExists();
+    const content=buildReportText(report);
+    const filename=`EOD_${report.date}_${report.floor.replace(/\//g,'-')}.txt`;
+    // Check if file already exists in folder, delete first
+    const search=await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(`name='${filename}' and '${folderId}' in parents and trashed=false`)}&fields=files(id)`,{headers:{Authorization:'Bearer '+token}});
+    const sData=await search.json();
+    if(sData.files&&sData.files.length>0){
+      await fetch(`https://www.googleapis.com/drive/v3/files/${sData.files[0].id}`,{method:'DELETE',headers:{Authorization:'Bearer '+token}});
+    }
+    // Upload
+    const boundary='boundary_tc5_eod';
+    const body=`--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({name:filename,parents:[folderId]})}\r\n--${boundary}\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n${content}\r\n--${boundary}--`;
+    const res=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{
+      method:'POST',
+      headers:{Authorization:'Bearer '+token,'Content-Type':`multipart/related; boundary=${boundary}`},
+      body
+    });
+    if(!res.ok)throw new Error(await res.text());
+    // Mark as synced
+    const reports=loadReports();
+    const idx=reports.findIndex(r=>r.id===report.id);
+    if(idx>=0){reports[idx].driveSynced=true;saveReports(reports);}
+    hideProgress();
+    showToast(`☁ Report saved to Drive!`,'info');
+    renderRecords();
+  }catch(e){
+    hideProgress();
+    showToast('Upload failed: '+e.message,'error');
+    console.error(e);
+  }
+}
+
+async function uploadPhotoToDrive(photo){
+  const token=getValidToken();
+  if(!token){showToast('Not connected to Drive','error');return;}
+  try{
+    const folderId=await ensureFolderExists();
+    const photosFolderId=await ensurePhotosFolderExists(folderId);
+    const filename=`${photo.cat}_${photo.date}_${(photo.time||'photo').replace(/:/g,'-')}${photo.elemId?'_'+photo.elemId:''}_${String(photo.id).slice(-4)}.jpg`;
+    // Convert base64 to blob
+    const base64=photo.dataURL.split(',')[1];
+    const bytes=atob(base64);
+    const arr=new Uint8Array(bytes.length);
+    for(let i=0;i<bytes.length;i++)arr[i]=bytes.charCodeAt(i);
+    const blob=new Blob([arr],{type:'image/jpeg'});
+    const meta=JSON.stringify({name:filename,parents:[photosFolderId],description:`${CAT_LABELS[photo.cat]||photo.cat} | ${photo.caption||''} | ${photo.elemId||''}`});
+    const form=new FormData();
+    form.append('metadata',new Blob([meta],{type:'application/json'}));
+    form.append('file',blob);
+    const res=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{
+      method:'POST',headers:{Authorization:'Bearer '+token},body:form
+    });
+    if(!res.ok)throw new Error(await res.text());
+    // Mark synced in local store
+    const photos=loadPhotos();
+    const idx=photos.findIndex(p=>p.id===photo.id);
+    if(idx>=0){photos[idx].driveSynced=true;storePhotos(photos);}
+  }catch(e){
+    console.error('Photo upload failed:',e);
+    throw e;
+  }
+}
+
+async function syncAllReports(){
+  const token=getValidToken();if(!token){showToast('Not connected to Drive','error');return;}
+  const reports=loadReports();const unsync=reports.filter(r=>!r.driveSynced);
+  if(!unsync.length){showToast('All reports already synced!');return;}
+  showProgress(`Uploading ${unsync.length} reports…`,'Starting…');
+  let ok=0;
+  for(const r of unsync){
+    setProgressSub(`${r.floor} · ${formatDate(r.date)}`);
+    try{await uploadReportToDrive(r);ok++;}catch(e){console.error(e);}
+  }
+  hideProgress();
+  showToast(`☁ ${ok} of ${unsync.length} reports uploaded`,'info');
+  renderRecords();
+}
+
+async function syncAllPhotos(){
+  const token=getValidToken();if(!token){showToast('Not connected to Drive','error');return;}
+  const photos=loadPhotos();const unsync=photos.filter(p=>!p.driveSynced);
+  if(!unsync.length){showToast('All photos already synced!');return;}
+  showProgress(`Uploading ${unsync.length} photos…`,'Starting…');
+  let ok=0;
+  for(const p of unsync){
+    setProgressSub(`${ok+1} / ${unsync.length}`);
+    try{await uploadPhotoToDrive(p);ok++;}catch(e){console.error(e);}
+  }
+  hideProgress();
+  showToast(`☁ ${ok} of ${unsync.length} photos uploaded`,'info');
+  renderPhotos();
+}
+
+// ═══════════════════════════════════════
+//  PROGRESS
+// ═══════════════════════════════════════
+function showProgress(text,sub){
+  document.getElementById('progress-text').textContent=text||'Working…';
+  document.getElementById('progress-sub').textContent=sub||'';
+  document.getElementById('progress-overlay').classList.add('open');
+}
+function setProgressSub(sub){document.getElementById('progress-sub').textContent=sub;}
+function hideProgress(){document.getElementById('progress-overlay').classList.remove('open');}
+
+// ═══════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast'+(type?' '+type:'')+' show';
+  setTimeout(()=>{t.className='toast'+(type?' '+type:'');},3000);
+}
+</script>
+</body>
+</html>
